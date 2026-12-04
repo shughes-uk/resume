@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -111,23 +112,18 @@ const Tick = ({ fill }: { fill: string }): React.ReactElement => (
   </svg>
 );
 
-const GiftText = ({ gift }: { gift: Gift }): React.ReactElement => {
+const GiftLink = ({ gift }: { gift: Gift }): React.ReactElement | null => {
   const href = gift.link ? safeHref(gift.link) : undefined;
-  return (
-    <>
-      <div className="gift-description">{gift.description}</div>
-      {href && (
-        <a
-          className="gift-link"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {new URL(href).hostname.replace(/^www\./, "")}
-        </a>
-      )}
-    </>
-  );
+  return href ? (
+    <a
+      className="gift-link"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {new URL(href).hostname.replace(/^www\./, "")}
+    </a>
+  ) : null;
 };
 
 const SignIn = ({
@@ -172,28 +168,69 @@ const SignIn = ({
   );
 };
 
-const NewGiftForm = ({
-  onAdd,
+/** Grows a textarea with its text where CSS field-sizing isn't supported (Safari) */
+const fitHeight = (box: HTMLTextAreaElement) => {
+  box.style.height = "auto";
+  box.style.height = `${box.scrollHeight}px`;
+};
+
+/**
+ * Adds a new gift or, given `editing`, changes one in place. Like Reminders,
+ * an edit is kept when you tap away; Cancel or Escape throws it away.
+ */
+const GiftForm = ({
+  editing,
+  onSave,
+  onCancel,
 }: {
-  onAdd: (gift: NewGift) => Promise<boolean>;
+  editing?: Gift;
+  /** Resolves true once saved */
+  onSave: (gift: NewGift) => Promise<boolean>;
+  onCancel?: () => void;
 }): React.ReactElement => {
-  const [description, setDescription] = useState("");
-  const [link, setLink] = useState("");
+  const [description, setDescription] = useState(editing?.description ?? "");
+  const [link, setLink] = useState(editing?.link ?? "");
   const [saving, setSaving] = useState(false);
   const descriptionBox = useRef<HTMLTextAreaElement>(null);
+  const id = editing ? `edit-${editing.id}` : "new-gift";
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!description.trim()) {
+  // An edit opens with the cursor at the end of the text, sized to fit it
+  useLayoutEffect(() => {
+    const box = descriptionBox.current;
+    if (editing && box) {
+      fitHeight(box);
+      box.focus();
+      box.setSelectionRange(box.value.length, box.value.length);
+    }
+    // Only when the form opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const save = async () => {
+    const gift = {
+      description: description.trim(),
+      link: normaliseLink(link),
+    };
+    if (saving) {
+      return;
+    }
+    if (editing) {
+      // Emptying the text and tapping away keeps the gift as it was;
+      // the minus is how to delete it
+      const unchanged =
+        gift.description === editing.description &&
+        (gift.link ?? "") === (editing.link ?? "");
+      if (!gift.description || unchanged) {
+        onCancel?.();
+        return;
+      }
+    } else if (!gift.description) {
       return;
     }
     setSaving(true);
-    const added = await onAdd({
-      description: description.trim(),
-      link: normaliseLink(link),
-    });
+    const saved = await onSave(gift);
     setSaving(false);
-    if (added) {
+    if (saved && !editing) {
       setDescription("");
       setLink("");
       // Ready for the next one, as Reminders is after Return
@@ -204,53 +241,74 @@ const NewGiftForm = ({
     }
   };
 
+  // Buttons don't take focus on press, so pressing one doesn't count as
+  // tapping away from the edit (Safari never focuses buttons anyway)
+  const keepFocus = (event: React.MouseEvent) => event.preventDefault();
+
   return (
-    <form className="new-gift" onSubmit={submit}>
-      <svg
-        className="plus"
-        aria-hidden="true"
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 7v10M7 12h10" />
-      </svg>
+    <form
+      className={`new-gift${editing ? " editing" : ""}`}
+      data-editing={editing?.id}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+      onBlur={(event) => {
+        if (editing && !event.currentTarget.contains(event.relatedTarget)) {
+          void save();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && onCancel) {
+          event.preventDefault();
+          onCancel();
+        }
+      }}
+    >
+      {!editing && (
+        <svg
+          className="plus"
+          aria-hidden="true"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 7v10M7 12h10" />
+        </svg>
+      )}
       <div className="new-gift-fields">
-        <label className="visually-hidden" htmlFor="new-gift-description">
+        <label className="visually-hidden" htmlFor={`${id}-description`}>
           Description
         </label>
         <textarea
-          id="new-gift-description"
+          id={`${id}-description`}
           ref={descriptionBox}
           rows={1}
-          placeholder="New Gift"
+          placeholder={editing ? "Description" : "New Gift"}
           maxLength={500}
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
-            // Grow with the text where CSS field-sizing isn't supported
-            // (Safari); a one-line box hides everything past the first line
-            const box = event.target;
-            box.style.height = "auto";
-            box.style.height = `${box.scrollHeight}px`;
+            // A one-line box would hide everything past the first line
+            fitHeight(event.target);
           }}
           onKeyDown={(event) => {
-            // Return makes a new line; ⌘ or Ctrl + Return adds the gift
+            // Return makes a new line; ⌘ or Ctrl + Return saves
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.currentTarget.form?.requestSubmit();
             }
           }}
         />
-        <label className="visually-hidden" htmlFor="new-gift-link">
+        <label className="visually-hidden" htmlFor={`${id}-link`}>
           Link
         </label>
         <input
-          id="new-gift-link"
+          id={`${id}-link`}
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"
@@ -259,8 +317,28 @@ const NewGiftForm = ({
           value={link}
           onChange={(event) => setLink(event.target.value)}
         />
+        {editing && (
+          <div className="edit-actions">
+            <button
+              type="button"
+              className="text-button cancel"
+              onMouseDown={keepFocus}
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="text-button"
+              onMouseDown={keepFocus}
+              disabled={saving || !description.trim()}
+            >
+              Done
+            </button>
+          </div>
+        )}
       </div>
-      {description.trim() && (
+      {!editing && description.trim() && (
         <button type="submit" className="text-button" disabled={saving}>
           Add
         </button>
@@ -333,68 +411,119 @@ const People = ({
 const MyList = ({
   gifts,
   onAdd,
+  onEdit,
   onRemove,
 }: {
   gifts: Gift[];
   onAdd: (gift: NewGift) => Promise<boolean>;
+  onEdit: (gift: Gift, change: NewGift) => Promise<boolean>;
   onRemove: (gift: Gift) => void;
 }): React.ReactElement => {
   // Like iOS edit mode: the minus only reveals Delete, so one stray tap can't
   // lose a gift
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const refocus = useRef<string | null>(null);
+
+  // Done, Cancel or Escape puts keyboard focus back on the gift; tapping
+  // away leaves it wherever the tap went. Checked before saving, because
+  // Done is disabled (and so loses focus) while the save is in flight.
+  const focusIsIn = (id: string) =>
+    Boolean(document.activeElement?.closest(`form[data-editing="${id}"]`));
+
+  /** Closes this gift's edit, unless another gift's edit has opened since */
+  const closeEdit = (id: string, refocusGift: boolean) => {
+    if (refocusGift) {
+      refocus.current = id;
+    }
+    setEditing((current) => (current === id ? null : current));
+  };
+
+  useEffect(() => {
+    if (editing === null && refocus.current) {
+      document.getElementById(`gift-${refocus.current}`)?.focus();
+      refocus.current = null;
+    }
+  }, [editing]);
+
   return (
     <>
       <div className="group">
-        {gifts.map((gift) => (
-          <div key={gift.id} className="gift-row mine-row">
-            <div className="gift-text">
-              <GiftText gift={gift} />
-            </div>
-            {confirming === gift.id ? (
-              <button
-                className="delete-button"
-                autoFocus
-                onClick={() => {
-                  setConfirming(null);
-                  onRemove(gift);
-                }}
-                onBlur={() => setConfirming(null)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    setConfirming(null);
-                  }
-                }}
-              >
-                Delete
-              </button>
-            ) : (
-              <button
-                className="icon-button"
-                aria-label={`Delete ${gift.description}`}
-                onClick={() => setConfirming(gift.id)}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--danger)"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
+        {gifts.map((gift) =>
+          editing === gift.id ? (
+            <GiftForm
+              key={gift.id}
+              editing={gift}
+              onSave={async (change) => {
+                const refocusGift = focusIsIn(gift.id);
+                const saved = await onEdit(gift, change);
+                if (saved) {
+                  closeEdit(gift.id, refocusGift);
+                }
+                return saved;
+              }}
+              onCancel={() => closeEdit(gift.id, focusIsIn(gift.id))}
+            />
+          ) : (
+            <div key={gift.id} className="gift-row mine-row">
+              <div className="gift-text">
+                <button
+                  id={`gift-${gift.id}`}
+                  className="edit-target gift-description"
+                  onClick={() => setEditing(gift.id)}
                 >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M7 12h10" />
-                </svg>
-              </button>
-            )}
-          </div>
-        ))}
-        <NewGiftForm onAdd={onAdd} />
+                  <span className="visually-hidden">Edit </span>
+                  {gift.description}
+                </button>
+                <GiftLink gift={gift} />
+              </div>
+              {confirming === gift.id ? (
+                <button
+                  className="delete-button"
+                  autoFocus
+                  onClick={() => {
+                    setConfirming(null);
+                    onRemove(gift);
+                  }}
+                  onBlur={() => setConfirming(null)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setConfirming(null);
+                    }
+                  }}
+                >
+                  Delete
+                </button>
+              ) : (
+                <button
+                  className="icon-button"
+                  aria-label={`Delete ${gift.description}`}
+                  onClick={() => setConfirming(gift.id)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--danger)"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M7 12h10" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          ),
+        )}
+        <GiftForm onSave={onAdd} />
       </div>
       {gifts.length > 0 && (
         <p className="footnote">
-          You can't see which of your gifts are claimed.
+          Tap a gift to change it. You can't see which of your gifts are
+          claimed.
         </p>
       )}
     </>
@@ -533,11 +662,14 @@ const Wishlists = ({
   }, [refresh]);
 
   /** Runs a write; on failure, says why and reloads so the page is current */
-  const attempt = async <T,>(write: () => Promise<T>): Promise<T | null> => {
+  const attempt = async <T,>(
+    write: () => Promise<T>,
+    conflict?: string,
+  ): Promise<T | null> => {
     try {
       return await write();
     } catch (reason) {
-      setError(describeError(reason));
+      setError(describeError(reason, conflict));
       void refresh();
       return null;
     }
@@ -619,8 +751,23 @@ const Wishlists = ({
               }
               return added !== null;
             }}
+            onEdit={async (gift, change) => {
+              const updated = await attempt(
+                () => store.edit(gift.id, change),
+                "This gift was deleted.",
+              );
+              if (updated) {
+                replace(updated);
+              }
+              return updated !== null;
+            }}
             onRemove={async (gift) => {
-              if ((await attempt(() => store.remove(gift.id))) !== null) {
+              if (
+                (await attempt(
+                  () => store.remove(gift.id),
+                  "This gift was already deleted.",
+                )) !== null
+              ) {
                 setGifts((current) => current.filter((g) => g.id !== gift.id));
               }
             }}
