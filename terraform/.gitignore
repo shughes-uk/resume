@@ -1,2 +1,4 @@
 .terraform
 .terraform-validate
+# The family's addresses; CI gets them from the TF_VAR_family secret
+family.auto.tfvars.json

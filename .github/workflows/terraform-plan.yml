@@ -30,6 +30,10 @@ jobs:
           locked: true
       - name: Terraform Plan
         id: plan
+        env:
+          # The family wishlist's names and addresses, kept out of the public repo.
+          # The variable is sensitive, so plans print "(sensitive value)" instead.
+          TF_VAR_family: ${{ secrets.XMAS_FAMILY }}
         run: |
           pixi run terraform-plan -no-color -lock=false 2>&1 | tee plan.txt
           exit "${PIPESTATUS[0]}"

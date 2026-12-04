@@ -1,0 +1,412 @@
+/* Apple's list layout in a professor's study: Reminders-style navigation, set
+   in a serif on warm paper. Tokens match the gallery's tile C. */
+:root {
+  --paper: #f3ede1;
+  --card: #fffdf8;
+  --card-edge: #e3daca;
+  --ink: #2b2620;
+  --muted: #6b6052;
+  --hairline: #dcd2c0;
+  --chevron: #b3a792;
+  --ring: #a3977f;
+  --claimed: #c9beaa;
+  --accent: #7a2e2e;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Newsreader, Georgia, serif;
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px 48px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.text-button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.large-title {
+  outline: none;
+  margin: 4px 4px 18px;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.15;
+}
+
+.section-label {
+  margin: 0 0 6px 20px;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.group {
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.footnote {
+  margin: 10px 16px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* People */
+.person {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.person + .person {
+  border-top: 0.5px solid var(--hairline);
+}
+
+.person:active,
+.claim-row:active:not(:disabled) {
+  background: rgba(43, 38, 32, 0.06);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.person-name {
+  flex: 1;
+}
+
+.count {
+  color: var(--muted);
+}
+
+/* Gifts */
+.gift-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 60px;
+  padding: 6px 8px 6px 4px;
+}
+
+.gift-row + .gift-row {
+  border-top: 0.5px solid var(--hairline);
+}
+
+.gift-row.mine-row {
+  padding-left: 16px;
+}
+
+.icon-button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.their-row {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+}
+
+.claim-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 8px 6px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claim-row:disabled {
+  cursor: default;
+}
+
+.claim-mark {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-text > span {
+  display: block;
+}
+
+.row-link {
+  align-self: flex-start;
+  margin: -18px 0 0 56px;
+  padding: 0 0 12px;
+}
+
+.delete-button {
+  flex: none;
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ring);
+}
+
+.gift-text {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.gift-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.gift-row.taken .gift-description {
+  color: var(--muted);
+}
+
+.gift-link {
+  font-size: 15px;
+}
+
+.status {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.status.yours {
+  color: var(--accent);
+}
+
+/* New gift */
+.new-gift {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-top: 0.5px solid var(--hairline);
+  margin: 0;
+}
+
+.group > .new-gift:first-child {
+  border-top: 0;
+}
+
+.new-gift .plus {
+  flex: none;
+  margin-top: 13px;
+}
+
+.new-gift-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.new-gift textarea,
+.new-gift input {
+  border: 0;
+  outline: none;
+  background: none;
+  padding: 10px 0;
+  /* 16px or more stops iOS Safari zooming in on focus */
+  font-size: 18px;
+}
+
+.new-gift textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: 44px;
+}
+
+.new-gift input {
+  border-top: 0.5px solid var(--hairline);
+  font-size: 16px;
+}
+
+.new-gift .text-button {
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.banner {
+  /* Floats over the list so nothing moves under a finger mid-tap, and stays
+     in view however far down the list you are */
+  position: fixed;
+  /* Bottom, so it never covers the back button */
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(568px, calc(100% - 32px));
+  z-index: 1;
+  box-shadow: 0 4px 16px rgba(43, 38, 32, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 4px 16px;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.banner p {
+  flex: 1;
+  margin: 0;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+  margin-top: 12px;
+}
+
+.sign-in {
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.spinner {
+  margin: 48px auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--hairline);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}

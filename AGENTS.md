@@ -31,6 +31,15 @@ Everything runs through pixi; there is no system `terraform`, `node` or `npm`.
 
 Any failed upload must fail the deploy — never swallow those errors.
 
+## Family wishlist (`/xmas.html`)
+
+A second Vite entry (`frontend/xmas.html`, `frontend/src/xmas/`), still with no backend: Google Sign-In → Cognito identity pool → DynamoDB, all in `terraform/xmas.tf`.
+
+- The family's names and addresses never go in the repo or the bundle (both are public). They are the sensitive `family` Terraform variable: locally `terraform/family.auto.tfvars.json` (gitignored), in CI the `XMAS_FAMILY` secret. Terraform turns them into the identity pool's role rules and the table's `config:members` row, which the page reads after sign-in. Changing the family is a Terraform apply plus updating that secret; no deploy needed.
+- Only `@gmail.com`/`@googlemail.com` addresses: Google doesn't vouch for the `email` claim on any other domain. The rules match that claim exactly, case and dots included, so list any other spelling a person's account uses under `aliases`.
+- Sign-in only works on origins registered on the Google OAuth client (made by hand in the Google Cloud console; Google has no API for it): production and `localhost:5689`. PR previews and other dev ports get `origin_mismatch`.
+- Keep it out of Datadog RUM.
+
 ## Previews
 
 Every same-repo PR deploys to `https://pr-<N>.preview.samanthahughes.me` from a separate bucket, distribution and role, and is deleted when the PR closes. Fork PRs are skipped: they get no OIDC token.

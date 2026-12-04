@@ -11,6 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1184.0",
+    "@aws-sdk/credential-provider-cognito-identity": "^3.972.85",
+    "@aws-sdk/lib-dynamodb": "^3.1184.0",
     "@datadog/browser-rum": "^7.17.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
