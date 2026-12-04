@@ -410,3 +410,33 @@ a:focus-visible {
     animation-duration: 3s;
   }
 }
+
+/* Editing a gift in place */
+.edit-target {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: text;
+}
+
+.new-gift + .gift-row {
+  border-top: 0.5px solid var(--hairline);
+}
+
+.new-gift.editing {
+  padding-left: 16px;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.new-gift .text-button.cancel {
+  font-weight: 400;
+}

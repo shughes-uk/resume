@@ -112,6 +112,30 @@ export const createGiftStore = (session: Session) => {
       );
     },
 
+    edit: async (id: string, gift: NewGift): Promise<Gift> => {
+      const { Attributes } = await client.send(
+        new UpdateCommand({
+          TableName: TABLE_NAME,
+          Key: { id },
+          UpdateExpression: gift.link
+            ? "SET #description = :description, #link = :link"
+            : "SET #description = :description REMOVE #link",
+          ConditionExpression: "wishedBy = :me",
+          ExpressionAttributeNames: {
+            "#description": "description",
+            "#link": "link",
+          },
+          ExpressionAttributeValues: {
+            ":me": me,
+            ":description": gift.description,
+            ...(gift.link ? { ":link": gift.link } : {}),
+          },
+          ReturnValues: "ALL_NEW",
+        }),
+      );
+      return Attributes as Gift;
+    },
+
     markBought: async (id: string): Promise<Gift> => {
       const { Attributes } = await client.send(
         new UpdateCommand({
@@ -148,11 +172,17 @@ class NotMemberError extends Error {
   name = "NotMemberError";
 }
 
-/** Turns a DynamoDB condition failure into something worth showing a person */
-export const describeError = (error: unknown): string => {
+/**
+ * Turns an error into something worth showing a person. `conflict` is what a
+ * failed condition means for this write (someone else got there first).
+ */
+export const describeError = (
+  error: unknown,
+  conflict = "Someone else already claimed this.",
+): string => {
   if (error instanceof Error) {
     if (error.name === "ConditionalCheckFailedException") {
-      return "Someone else already claimed this.";
+      return conflict;
     }
     if (
       error.name === "NotMemberError" ||
