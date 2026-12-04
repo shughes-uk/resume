@@ -12,6 +12,12 @@ const portOffset =
 export default defineConfig({
   assetsInclude: ["**/*.pdf", "**/*.docx"],
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      // The family wishlist is its own page so it doesn't add to the resume's bundle
+      input: { main: "index.html", xmas: "xmas.html" },
+    },
+  },
   server: { port: 5200 + portOffset, strictPort: true },
   preview: { port: 6200 + portOffset, strictPort: true },
 });
