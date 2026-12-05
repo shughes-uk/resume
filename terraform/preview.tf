@@ -8,7 +8,7 @@ locals {
 
 module "preview_s3_bucket" {
   source  = "terraform-aws-modules/s3-bucket/aws"
-  version = "5.17.0"
+  version = "5.18.0"
 
   bucket        = "shughes-resume-previews"
   force_destroy = true
@@ -132,7 +132,7 @@ resource "aws_cloudfront_response_headers_policy" "preview" {
 
 module "preview_cdn" {
   source              = "terraform-aws-modules/cloudfront/aws"
-  version             = "6.7.1"
+  version             = "6.8.0"
   aliases             = ["*.${local.preview_domain_name}"]
   comment             = "CloudFront distribution for resume PR previews."
   default_root_object = "index.html"

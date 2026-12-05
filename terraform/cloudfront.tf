@@ -12,7 +12,7 @@ data "aws_cloudfront_response_headers_policy" "security_headers" {
 
 module "resume_cdn" {
   source              = "terraform-aws-modules/cloudfront/aws"
-  version             = "6.7.1"
+  version             = "6.8.0"
   aliases             = [local.domain_name, "www.${local.domain_name}"]
   is_ipv6_enabled     = true
   comment             = "CloudFront distribution for the resume site."
