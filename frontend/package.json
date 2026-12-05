@@ -14,7 +14,7 @@
     "@aws-sdk/client-dynamodb": "^3.1184.0",
     "@aws-sdk/credential-provider-cognito-identity": "^3.972.85",
     "@aws-sdk/lib-dynamodb": "^3.1184.0",
-    "@datadog/browser-rum": "^7.17.1",
+    "@datadog/browser-rum": "^7.18.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.5.0",
@@ -28,7 +28,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "oxlint": "^1.93.0",
+    "oxlint": "^1.94.0",
     "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
