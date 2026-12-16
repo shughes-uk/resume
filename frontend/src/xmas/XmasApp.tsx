@@ -554,49 +554,36 @@ const TheirList = ({
       {gifts.map((gift) => {
         const yours = gift.boughtBy === me;
         const taken = gift.boughtBy !== undefined && !yours;
-        const href = gift.link ? safeHref(gift.link) : undefined;
         return (
-          <div
-            key={gift.id}
-            className={`gift-row their-row${taken ? " taken" : ""}`}
-          >
-            {/* The whole row claims, not just the circle */}
+          <div key={gift.id} className={`gift-row${taken ? " taken" : ""}`}>
+            {/* Only the circle claims, as in Reminders, so the text can be
+                selected and copied */}
             <button
-              className="claim-row"
+              className="claim-mark"
               role="checkbox"
-              aria-checked={yours}
+              aria-checked={yours || taken}
+              aria-label={gift.description}
               disabled={taken}
               onClick={() => onToggle(gift)}
             >
-              <span className="claim-mark">
-                {taken ? (
-                  <Tick fill="var(--claimed)" />
-                ) : yours ? (
-                  <Tick fill="var(--accent)" />
-                ) : (
-                  <span className="ring" />
-                )}
-              </span>
-              <span className="gift-text">
-                <span className="gift-description">{gift.description}</span>
-                {yours && <span className="status yours">Claimed by You</span>}
-                {taken && (
-                  <span className="status">
-                    Claimed by {nameFor(gift.boughtBy!)}
-                  </span>
-                )}
-              </span>
+              {taken ? (
+                <Tick fill="var(--claimed)" />
+              ) : yours ? (
+                <Tick fill="var(--accent)" />
+              ) : (
+                <span className="ring" />
+              )}
             </button>
-            {href && (
-              <a
-                className="gift-link row-link"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {new URL(href).hostname.replace(/^www\./, "")}
-              </a>
-            )}
+            <div className="gift-text">
+              <div className="gift-description">{gift.description}</div>
+              <GiftLink gift={gift} />
+              {yours && <div className="status yours">Claimed by You</div>}
+              {taken && (
+                <div className="status">
+                  Claimed by {nameFor(gift.boughtBy!)}
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
