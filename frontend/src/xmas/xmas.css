@@ -133,7 +133,7 @@ a {
 }
 
 .person:active,
-.claim-row:active:not(:disabled) {
+.claim-mark:active:not(:disabled) {
   background: rgba(43, 38, 32, 0.06);
 }
 
@@ -188,45 +188,22 @@ a {
   cursor: pointer;
 }
 
-.their-row {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 0;
-}
-
-.claim-row {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 6px 8px 6px 4px;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.claim-row:disabled {
-  cursor: default;
-}
-
 .claim-mark {
   flex: none;
   width: 48px;
   height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
-.gift-text > span {
-  display: block;
-}
-
-.row-link {
-  align-self: flex-start;
-  margin: -18px 0 0 56px;
-  padding: 0 0 12px;
+.claim-mark:disabled {
+  cursor: default;
 }
 
 .delete-button {
@@ -258,7 +235,9 @@ a:focus-visible {
 .gift-text {
   flex: 1;
   min-width: 0;
+  /* With 24px lines, the first line's middle lines up with the circle's */
   padding: 12px 0;
+  line-height: 1.35;
 }
 
 .gift-description {
@@ -271,10 +250,14 @@ a:focus-visible {
 }
 
 .gift-link {
+  /* Its own line, but only the words are a link, not the whole width */
+  display: inline-block;
+  margin-top: 2px;
   font-size: 15px;
 }
 
 .status {
+  margin-top: 2px;
   font-size: 15px;
   color: var(--muted);
 }
